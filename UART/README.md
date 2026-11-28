@@ -57,19 +57,3 @@ Module top : tb.
 Choisir la séquence lancée dans la run_phase de la classe test.
 
 Sur EDA Playground : coller le design dans design.sv, le testbench dans testbench.sv, sélectionner UVM 1.2 et un simulateur compatible.
-
-Résultats
-
-(À compléter : extrait du log, capture des chronogrammes, nombre de tests réussis.)
-
-UVM_INFO ... [SCO] Test Passed
-Points identifiés pendant la vérification
-
-(À adapter selon ce que tu as corrigé ou non.)
-
-rx_max / tx_max pilotés par plusieurs blocs always (non synthétisable)
-Latches involontaires dans les blocs combinatoires des FSM
-Erreur de parité effacée par la vérification du bit de stop (rx_err jamais visible)
-tx_err jamais activé
-Parité calculée sur 8 bits en réception, même pour des longueurs inférieures
-Les FSM TX/RX ne voient pas le reset (tx_clk / rx_clk bloqués pendant le reset)
