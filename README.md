@@ -1,49 +1,23 @@
-Vérification de designs numériques en UVM
+# Vérification UVM de protocoles numériques
 
-Ce dépôt rassemble mes projets de vérification fonctionnelle de blocs numériques écrits en SystemVerilog, avec des testbenches basés sur la méthodologie UVM.
+Projets de **vérification fonctionnelle** en **SystemVerilog / UVM**. Chaque dossier contient le design (RTL), son testbench UVM et un README.
 
-Chaque projet contient le design (RTL), son environnement de vérification UVM et sa propre documentation.
+| Projet | Description |
+|---|---|
+| [UART](./UART) | Émetteur / récepteur série : débit, longueur, parité et bits de stop configurables |
+| [SPI_MEMORY](./SPI_MEMORY) | Mémoire SPI : système complet (contrôleur + mémoire) et mémoire esclave seule |
+| [I2C_MEMORY](./I2C_MEMORY) | Mémoire accessible par bus I2C |
+| [APB_MEMORY](./APB_MEMORY) | RAM esclave APB avec détection d'adresse invalide |
+| [AXI_MEMORY](./AXI_MEMORY) | Slave AXI : rafales FIXED / INCR / WRAP, réponses OKAY / SLVERR / DECERR |
 
-Projets
-Projet	Description	Statut
-UART	Émetteur/récepteur série asynchrone : débit, longueur des données, parité et bits de stop configurables	✅ Terminé
-Mémoire	Mémoire avec lecture et écriture	🔜 À venir
-I2C	Bus série maître/esclave à deux fils	🔜 À venir
-AHB	Bus AMBA AHB	🔜 À venir
+## Architecture commune
 
-Chaque dossier contient son propre README.md avec les détails du design, de l'architecture du testbench et des scénarios de test.
+```
+test → env → agent (sequencer, driver, monitor) + scoreboard
+                         │
+                     interface ── DUT
+```
 
-Méthodologie commune
+## Outils
 
-Tous les projets suivent la même architecture UVM :
-
-                        test
-                          │
-                         env
-                 ┌────────┴────────┐
-               agent           scoreboard
-        ┌────────┼────────┐        ▲
-    sequencer  driver  monitor ────┘
-                  │        ▲
-                  ▼        │
-              ┌──────────────┐
-              │  interface   │
-              └──────┬───────┘
-                     │
-                    DUT
-Transaction : décrit une opération (une trame, une lecture, une écriture…)
-Séquences : génèrent des stimuli dirigés et aléatoires contraints
-Driver : applique les transactions sur les signaux du DUT
-Monitor : observe l'interface et reconstruit les transactions
-Scoreboard : compare le comportement du DUT au comportement attendu
-Agent / Env / Test : assemblent et configurent l'ensemble
-Structure du dépôt
-.
-├── README.md          ← ce fichier
-├── uart/
-│   ├── README.md
-│   ├── rtl/           ← design
-│   └── tb/            ← testbench UVM
-├── memory/
-├── i2c/
-└── ahb/
+SystemVerilog · UVM 1.2 · EDA Playground (Xcelium, VCS)
