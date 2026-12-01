@@ -1,79 +1,15 @@
-// Code your testbench here
-// or browse Examples
+
+
 `timescale 1ns / 1ps
  
-/*
-module tb();
- 
-  reg presetn = 0;
-  reg pclk = 0;
-  reg psel = 0;
-  reg penable = 0 ;
-  reg pwrite = 0;
-  reg [31:0] paddr = 0, pwdata = 0;
-  wire [31:0] prdata;
-  wire pready, pslverr;
-  
-  apb_ram dut (presetn, pclk, psel, penable, pwrite, paddr, pwdata, prdata, pready, pslverr);
-  
-  always #10 pclk = ~pclk;
-  
-  initial begin
-   presetn = 0;
-   repeat(5) @(posedge pclk);
-   presetn = 1;
-   psel = 1;
-   pwrite = 1;
-   paddr = 12;
-   pwdata = 35;
-   @(posedge pclk);
-   penable = 1;
-   @(posedge pready);
-   psel = 0;
-   penable = 0;
-   @(posedge pclk);
-   psel = 1;
-   pwrite = 1'b0;
-   paddr = 12;
-   pwdata = 35;
-   @(posedge pclk);
-   penable = 1'b1;
-   @(posedge pready);
-   psel = 0;
-   penable = 0;
-   @(posedge pclk);
-   psel = 1;
-   pwrite = 1;
-   paddr = 45;
-   pwdata = 35;
-   @(posedge pclk);
-   penable = 1;
-   @(posedge pready);
-   psel = 0;
-   penable = 0;
-   @(posedge pclk);
-   psel = 1;
-   pwrite = 0;
-   paddr = 45;
-   pwdata = 35;
-   @(posedge pclk);
-   penable = 1;
-   @(posedge pready);
-   @(posedge pclk);
-   $stop();
-  end
- 
- 
-endmodule
- 
-*/
+
  
 `include "uvm_macros.svh"
  import uvm_pkg::*;
  
  
-////////////////////////////////////////////////////////////////////////////////////
-class abp_config extends uvm_object; /////configuration of env
+
+class abp_config extends uvm_object;
   `uvm_object_utils(abp_config)
   
   function new(string name = "abp_config");
@@ -87,11 +23,11 @@ class abp_config extends uvm_object; /////configuration of env
  
 endclass
  
-///////////////////////////////////////////////////////
+
  
  
 typedef enum bit [1:0]   {readd = 0, writed = 1, rst = 2} oper_mode;
-//////////////////////////////////////////////////////////////////////////////////
+
  
 class transaction extends uvm_sequence_item;
   
@@ -103,7 +39,7 @@ class transaction extends uvm_sequence_item;
 	rand logic [31 : 0]   	PWDATA;
 	rand logic [31 : 0]	  	PADDR;
 	
-    // Output Signals of DUT for APB UART's transaction
+
 	logic				    PREADY;
 	logic 				    PSLVERR;
     logic [31: 0]		    PRDATA;
@@ -127,23 +63,10 @@ class transaction extends uvm_sequence_item;
  
 endclass : transaction
  
-///////////////////////////////////////////////////////////////
-/*
-module tb;
-  
-  
-  transaction tr;
-  
-  initial begin
-    tr = transaction::type_id::create("tr");
-    tr.randomize();
-    tr.print();
-  end
-  
-endmodule
-*/
-//////////////////////////////////////////////////////////////////
-///////////////////write seq
+
+
+
+
 class write_data extends uvm_sequence#(transaction);
   `uvm_object_utils(write_data)
   
@@ -157,8 +80,8 @@ class write_data extends uvm_sequence#(transaction);
     repeat(15)
       begin
         tr = transaction::type_id::create("tr");
-        tr.addr_c.constraint_mode(1);//enable 
-        tr.addr_c_err.constraint_mode(0);//disable
+        tr.addr_c.constraint_mode(1);
+        tr.addr_c_err.constraint_mode(0);
         start_item(tr);
         assert(tr.randomize);
         tr.op = writed;
@@ -168,8 +91,8 @@ class write_data extends uvm_sequence#(transaction);
   
  
 endclass
-//////////////////////////////////////////////////////////
-////////////////////////read seq
+
+
 class read_data extends uvm_sequence#(transaction);
   `uvm_object_utils(read_data)
   
@@ -184,7 +107,7 @@ class read_data extends uvm_sequence#(transaction);
       begin
         tr = transaction::type_id::create("tr");
         tr.addr_c.constraint_mode(1);
-        tr.addr_c_err.constraint_mode(0);//disable
+        tr.addr_c_err.constraint_mode(0);
         start_item(tr);
         assert(tr.randomize);
         tr.op = readd;
@@ -197,9 +120,9 @@ endclass
  
  
  
-/////////////////////////////////////////////
+
  
-class write_read extends uvm_sequence#(transaction); //////read after write
+class write_read extends uvm_sequence#(transaction);
   `uvm_object_utils(write_read)
   
   transaction tr;
@@ -230,8 +153,8 @@ class write_read extends uvm_sequence#(transaction); //////read after write
   
  
 endclass
-///////////////////////////////////////////////////////
-///////////////write bulk read bulk
+
+
 class writeb_readb extends uvm_sequence#(transaction);
   `uvm_object_utils(writeb_readb)
   
@@ -273,8 +196,8 @@ class writeb_readb extends uvm_sequence#(transaction);
  
 endclass
  
-/////////////////////////////////////////////////////////////////
-//////////////////////slv_error_write
+
+
 class write_err extends uvm_sequence#(transaction);
   `uvm_object_utils(write_err)
   
@@ -300,8 +223,8 @@ class write_err extends uvm_sequence#(transaction);
   
  
 endclass
-///////////////////////////////////////////////////////////////
-/////////////////////////read err
+
+
  
  
 class read_err extends uvm_sequence#(transaction);
@@ -330,7 +253,7 @@ class read_err extends uvm_sequence#(transaction);
  
 endclass
  
-///////////////////////////////////////////////////////////////
+
  
 class reset_dut extends uvm_sequence#(transaction);
   `uvm_object_utils(reset_dut)
@@ -360,7 +283,7 @@ endclass
  
  
  
-////////////////////////////////////////////////////////////
+
 class driver extends uvm_driver #(transaction);
   `uvm_component_utils(driver)
   
@@ -376,7 +299,7 @@ class driver extends uvm_driver #(transaction);
     super.build_phase(phase);
      tr = transaction::type_id::create("tr");
       
-      if(!uvm_config_db#(virtual apb_if)::get(this,"","vif",vif))//uvm_test_top.env.agent.drv.aif
+      if(!uvm_config_db#(virtual apb_if)::get(this,"","vif",vif))
       `uvm_error("drv","Unable to access Interface");
   endfunction
   
@@ -456,7 +379,7 @@ class driver extends uvm_driver #(transaction);
  
 endclass
  
-//////////////////////////////////////////////////////////////////
+
  
 class mon extends uvm_monitor;
 `uvm_component_utils(mon)
@@ -473,7 +396,7 @@ virtual apb_if vif;
     super.build_phase(phase);
     tr = transaction::type_id::create("tr");
     send = new("send", this);
-      if(!uvm_config_db#(virtual apb_if)::get(this,"","vif",vif))//uvm_test_top.env.agent.drv.aif
+      if(!uvm_config_db#(virtual apb_if)::get(this,"","vif",vif))
         `uvm_error("MON","Unable to access Interface");
     endfunction
     
@@ -513,7 +436,7 @@ virtual apb_if vif;
  
 endclass
  
-/////////////////////////////////////////////////////////////////////
+
  
  
 class sco extends uvm_scoreboard;
@@ -576,7 +499,7 @@ class sco extends uvm_scoreboard;
  
 endclass
  
-/////////////////////////////////////////////////////////////////////
+
  
 class agent extends uvm_agent;
 `uvm_component_utils(agent)
@@ -615,7 +538,7 @@ endfunction
  
 endclass
  
-//////////////////////////////////////////////////////////////////////////////////
+
  
 class env extends uvm_env;
 `uvm_component_utils(env)
@@ -640,7 +563,7 @@ endfunction
  
 endclass
  
-//////////////////////////////////////////////////////////////////////////
+
  
 class test extends uvm_test;
 `uvm_component_utils(test)
@@ -678,7 +601,7 @@ phase.drop_objection(this);
 endtask
 endclass
  
-//////////////////////////////////////////////////////////////////////
+
 module tb;
   
   

@@ -21,7 +21,7 @@ class transaction extends uvm_sequence_item;
   bit awready;
   bit [3:0] awid;
   rand bit [3:0] awlen;
-  rand bit [2:0] awsize; //4byte =010
+  rand bit [2:0] awsize;
   rand bit [31:0] awaddr;
   rand bit [1:0] awburst;
   
@@ -38,25 +38,25 @@ class transaction extends uvm_sequence_item;
   bit [1:0] bresp;
   
   
-  rand bit arvalid;  /// master is sending new address  
-  bit arready;  /// slave is ready to accept request
-  bit [3:0] arid; ////// unique ID for each transaction
-  rand bit [3:0] arlen; ////// burst length AXI3 : 1 to 16, AXI4 : 1 to 256
-  bit [2:0] arsize; ////unique transaction size : 1,2,4,8,16 ...128 bytes
-  rand bit [31:0] araddr; ////write adress of transaction
-  rand bit [1:0] arburst; ////burst type : fixed , INCR , WRAP
+  rand bit arvalid;
+  bit arready;
+  bit [3:0] arid;
+  rand bit [3:0] arlen;
+  bit [2:0] arsize;
+  rand bit [31:0] araddr;
+  rand bit [1:0] arburst;
   
-  /////////// read data channel (r)
   
-  bit rvalid; //// master is sending new data
-  bit rready; //// slave is ready to accept new data 
-  bit [3:0] rid; /// unique id for transaction
-  bit [31:0] rdata; //// data 
-  bit [3:0] rstrb; //// lane having valid data
-  bit rlast; //// last transfer in write burst
-  bit [1:0] rresp; ///status of read transfer
   
-  //constraint size { awsize == 3'b010; arsize == 3'b010;}
+  bit rvalid;
+  bit rready;
+  bit [3:0] rid;
+  bit [31:0] rdata;
+  bit [3:0] rstrb;
+  bit rlast;
+  bit [1:0] rresp;
+
+
   constraint txid { awid == id; wid == id; bid == id; arid == id; rid == id;  }
   constraint burst {awburst inside {0,1,2}; arburst inside {0,1,2};}
   constraint valid {awvalid != arvalid;}
@@ -66,7 +66,7 @@ endclass : transaction
  
  
  
-////////////////////////////////////////////////////////////////////////////////
+
  
 class rst_dut extends uvm_sequence#(transaction);
   `uvm_object_utils(rst_dut)
@@ -97,7 +97,7 @@ endclass
  
  
  
-///////////////////////////////////////////////////////////////////////
+
  
 class valid_wrrd_fixed extends uvm_sequence#(transaction);
   `uvm_object_utils(valid_wrrd_fixed)
@@ -126,7 +126,7 @@ class valid_wrrd_fixed extends uvm_sequence#(transaction);
   
  
 endclass
-////////////////////////////////////////////////////////////
+
  
 class valid_wrrd_incr extends uvm_sequence#(transaction);
   `uvm_object_utils(valid_wrrd_incr)
@@ -155,7 +155,7 @@ class valid_wrrd_incr extends uvm_sequence#(transaction);
  
 endclass
  
-///////////////////////////////////////////////////////////
+
  
 class valid_wrrd_wrap extends uvm_sequence#(transaction);
   `uvm_object_utils(valid_wrrd_wrap)
@@ -184,7 +184,7 @@ class valid_wrrd_wrap extends uvm_sequence#(transaction);
  
 endclass
  
-/////////////////////////////////////////////////////////////////////////////////
+
  
 class err_wrrd_fix extends uvm_sequence#(transaction);
   `uvm_object_utils(err_wrrd_fix)
@@ -219,7 +219,7 @@ endclass
  
  
  
-/////////////////////////////////////////////////////////////
+
 class driver extends uvm_driver #(transaction);
   `uvm_component_utils(driver)
   
@@ -244,7 +244,7 @@ class driver extends uvm_driver #(transaction);
   task reset_dut(); 
     begin
     `uvm_info("DRV", "System Reset : Start of Simulation", UVM_MEDIUM);
-    vif.resetn      <= 1'b0;  ///active high reset
+    vif.resetn      <= 1'b0; // Active-high reset.
     vif.awvalid     <= 1'b0;
     vif.awid        <= 1'b0;
     vif.awlen       <= 0;
@@ -273,11 +273,11 @@ class driver extends uvm_driver #(transaction);
   endtask
   
   
-  /////////////////////////write read in fixed mode
+
   
   task wrrd_fixed_wr();
             `uvm_info("DRV", "Fixed Mode Write Transaction Started", UVM_NONE);
-    /////////////////////////write logic
+
             vif.resetn      <= 1'b1;
             vif.awvalid     <= 1'b1;
             vif.awid        <= tr.id;
@@ -293,7 +293,7 @@ class driver extends uvm_driver #(transaction);
             vif.wstrb       <= 4'b1111;
             vif.wlast       <= 0;
      
-            vif.arvalid     <= 1'b0;  ///turn off read 
+            vif.arvalid     <= 1'b0;
             vif.rready      <= 1'b0;
             vif.bready      <= 1'b0;
              @(posedge vif.clk);
@@ -301,7 +301,7 @@ class driver extends uvm_driver #(transaction);
              @(posedge vif.wready);
              @(posedge vif.clk);
  
-     for(int i = 0; i < (vif.awlen); i++)//0 - 6 -> 7
+     for(int i = 0; i < (vif.awlen); i++)
          begin
             vif.wdata       <= $urandom_range(0,10);
             vif.wstrb       <= 4'b1111;
@@ -315,10 +315,10 @@ class driver extends uvm_driver #(transaction);
          @(negedge vif.bvalid); 
          vif.wlast       <= 1'b0;
          vif.bready      <= 1'b0;  
-        /////////////////////////////////////// read logic
+
    endtask
    
-   ///////////////////////////////////////////////////////// read transaction in fixed mode
+
    
         task  wrrd_fixed_rd(); 
         `uvm_info("DRV", "Fixed Mode Read Transaction Started", UVM_NONE);   
@@ -333,7 +333,7 @@ class driver extends uvm_driver #(transaction);
         vif.rready      <= 1'b1;
        
         
-     for(int i = 0; i < (vif.arlen + 1); i++) begin // 0 1  2 3 4 5 6 7
+     for(int i = 0; i < (vif.arlen + 1); i++) begin
        @(posedge vif.arready);
        @(posedge vif.clk);
       end
@@ -344,11 +344,11 @@ class driver extends uvm_driver #(transaction);
  
   endtask
   
- ////////////////////////////////////////////////////////////////////// 
+
  
   
    task wrrd_incr_wr();
-   /////////////////////////write logic
+
     `uvm_info("DRV", "INCR Mode Write Transaction Started", UVM_NONE);
             vif.resetn      <= 1'b1;
             vif.awvalid     <= 1'b1;
@@ -365,7 +365,7 @@ class driver extends uvm_driver #(transaction);
             vif.wstrb       <= 4'b1111;
             vif.wlast       <= 0;
      
-            vif.arvalid     <= 1'b0;  ///turn off read 
+            vif.arvalid     <= 1'b0;
             vif.rready      <= 1'b0;
             vif.bready      <= 1'b0;
             
@@ -391,7 +391,7 @@ class driver extends uvm_driver #(transaction);
            
       endtask   
       
-        /////////////////////////////////////// read logic
+
      task wrrd_incr_rd();  
        `uvm_info("DRV", "INCR Mode Read Transaction Started", UVM_NONE);  
        @(posedge vif.clk);
@@ -406,7 +406,7 @@ class driver extends uvm_driver #(transaction);
         vif.arvalid     <= 1'b1;  
         vif.rready      <= 1'b1;
         
-     for(int i = 0; i < (vif.arlen + 1); i++) begin // 0 1  2 3 4 5 6 7
+     for(int i = 0; i < (vif.arlen + 1); i++) begin
        @(posedge vif.arready);
        @(posedge vif.clk);
       end
@@ -416,11 +416,11 @@ class driver extends uvm_driver #(transaction);
      vif.rready  <= 1'b0; 
   endtask
  
-//////////////////////////////////////////////////////////////////////////////
+
  
    task wrrd_wrap_wr();
     `uvm_info("DRV", "WRAP Mode Write Transaction Started", UVM_NONE);  
-   /////////////////////////write logic
+
             vif.resetn      <= 1'b1;
             vif.awvalid     <= 1'b1;
             vif.awid        <= tr.id;
@@ -436,7 +436,7 @@ class driver extends uvm_driver #(transaction);
             vif.wstrb       <= 4'b1111;
             vif.wlast       <= 0;
      
-            vif.arvalid     <= 1'b0;  ///turn off read 
+            vif.arvalid     <= 1'b0;
             vif.rready      <= 1'b0;
             vif.bready      <= 1'b0;
             
@@ -466,7 +466,7 @@ class driver extends uvm_driver #(transaction);
          
          
          
-        /////////////////////////////////////// read logic
+
        task wrrd_wrap_rd(); 
       `uvm_info("DRV", "WRAP Mode Read Transaction Started", UVM_NONE);  
        @(posedge vif.clk);
@@ -480,7 +480,7 @@ class driver extends uvm_driver #(transaction);
         vif.araddr      <= 5;
         vif.arburst     <= 2; 
         
-     for(int i = 0; i < (vif.arlen + 1); i++) begin // 0 1  2 3 4 5 6 7
+     for(int i = 0; i < (vif.arlen + 1); i++) begin
        @(posedge vif.arready);
        @(posedge vif.clk);
       end
@@ -490,12 +490,12 @@ class driver extends uvm_driver #(transaction);
      vif.rready  <= 1'b0; 
   endtask
   
-  //////////////////////////////////////////////////////////////////////////
+
   
       task err_wr();
       `uvm_info("DRV", "Error Write Transaction Started", UVM_NONE);
    
-   /////////////////////////write logic
+
             vif.resetn      <= 1'b1;
             vif.awvalid     <= 1'b1;
             vif.awid        <= tr.id;
@@ -511,7 +511,7 @@ class driver extends uvm_driver #(transaction);
             vif.wstrb       <= 4'b1111;
             vif.wlast       <= 0;
      
-            vif.arvalid     <= 1'b0;  ///turn off read 
+            vif.arvalid     <= 1'b0;
             vif.rready      <= 1'b0;
             vif.bready      <= 1'b0;
             
@@ -538,13 +538,13 @@ class driver extends uvm_driver #(transaction);
         endtask
         
            
-        /////////////////////////////////////// read logic
+
        task err_rd();  
         `uvm_info("DRV", "Error Read Transaction Started", UVM_NONE);
        @(posedge vif.clk);
        vif.arvalid     <= 1'b1;  
        vif.rready      <= 1'b1;
-       //vif.bready      <= 1'b1;
+
  
         vif.arid        <= tr.id;
         vif.arlen       <= 7;
@@ -552,7 +552,7 @@ class driver extends uvm_driver #(transaction);
         vif.araddr      <= 128;
         vif.arburst     <= 0; 
         
-     for(int i = 0; i < (vif.arlen + 1); i++) begin // 0 1  2 3 4 5 6 7
+     for(int i = 0; i < (vif.arlen + 1); i++) begin
        @(posedge vif.arready);
        @(posedge vif.clk);
       end
@@ -562,7 +562,7 @@ class driver extends uvm_driver #(transaction);
      vif.rready  <= 1'b0; 
   
     endtask
-  ////////////////////////////////////////////////////////////////////////
+
  
  
   virtual task run_phase(uvm_phase phase);
@@ -602,7 +602,7 @@ class driver extends uvm_driver #(transaction);
  
   
 endclass
-///////////////////////////////////////////////////////////////////////
+
  
  
  
@@ -628,12 +628,12 @@ virtual axi_if vif;
     virtual function void build_phase(uvm_phase phase);
     super.build_phase(phase);
     tr = transaction::type_id::create("tr");
-      if(!uvm_config_db#(virtual axi_if)::get(this,"","vif",vif))//uvm_test_top.env.agent.drv.aif
+      if(!uvm_config_db#(virtual axi_if)::get(this,"","vif",vif))
         `uvm_error("MON","Unable to access Interface");
     endfunction
   
   
-  /////////////////////////////////////////////////////////////////////////
+
   
   task compare();
     if(err == 0 && rdresp == 0 && wrresp == 0 )
@@ -649,7 +649,7 @@ virtual axi_if vif;
   endtask
   
     
-  ///////////////////////////////////////////////////////////////////////  
+
     virtual task run_phase(uvm_phase phase);
     forever begin
     
@@ -669,10 +669,10 @@ virtual axi_if vif;
           arr[vif.next_addrwr] = vif.wdata;
           end
           
-         // @(negedge vif.wlast);
+
           @(posedge vif.bvalid);
-          wrresp = vif.bresp;///0
-  //////////////////////////////////////////////////////        
+          wrresp = vif.bresp;
+
           wait(vif.arvalid == 1'b1);
           
           for(int i =0; i < (vif.arlen + 1); i++) begin
@@ -732,7 +732,7 @@ endclass
  
  
  
-///////////////////////////////////////////////////////////
+
 class agent extends uvm_agent;
 `uvm_component_utils(agent)
   
@@ -763,7 +763,7 @@ endfunction
  
 endclass
  
-////////////////////////////////////////////////////////////////////////////////
+
  
 class env extends uvm_env;
 `uvm_component_utils(env)
@@ -784,7 +784,7 @@ endfunction
  
 endclass
  
-//////////////////////////////////////////////////
+
 class test extends uvm_test;
 `uvm_component_utils(test)
  
@@ -827,7 +827,7 @@ phase.drop_objection(this);
 endtask
 endclass
  
-/////////////////////////////////////////////////////////////////////
+
  
 module tb;
  

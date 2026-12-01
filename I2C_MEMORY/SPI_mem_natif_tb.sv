@@ -2,7 +2,7 @@
  import uvm_pkg::*;
  
  
-//////////////////////////////////////////////////////////
+
  
 typedef enum bit [1:0]   {readd = 0, writed = 1, rstdut = 2} oper_mode;
  
@@ -27,10 +27,10 @@ class transaction extends uvm_sequence_item;
 endclass : transaction
  
  
-///////////////////////////////////////////////////////////////////////
+
  
  
-///////////////////write seq
+
 class write_data extends uvm_sequence#(transaction);
   `uvm_object_utils(write_data)
   
@@ -54,7 +54,7 @@ class write_data extends uvm_sequence#(transaction);
   
  
 endclass
-//////////////////////////////////////////////////////////
+
  
  
 class read_data extends uvm_sequence#(transaction);
@@ -80,7 +80,7 @@ class read_data extends uvm_sequence#(transaction);
   
  
 endclass
-/////////////////////////////////////////////////////////////////////
+
  
 class reset_dut extends uvm_sequence#(transaction);
   `uvm_object_utils(reset_dut)
@@ -105,11 +105,11 @@ class reset_dut extends uvm_sequence#(transaction);
   
  
 endclass
-////////////////////////////////////////////////////////////
+
  
  
  
-////////////////////////////////////////////////////////////
+
 class driver extends uvm_driver #(transaction);
   `uvm_component_utils(driver)
   
@@ -125,17 +125,17 @@ class driver extends uvm_driver #(transaction);
     super.build_phase(phase);
      tr = transaction::type_id::create("tr");
       
-      if(!uvm_config_db#(virtual i2c_i)::get(this,"","vif",vif))//uvm_test_top.env.agent.drv.aif
+      if(!uvm_config_db#(virtual i2c_i)::get(this,"","vif",vif))
       `uvm_error("drv","Unable to access Interface");
   endfunction
   
   
   
-  ////////////////////reset task
+
   task reset_dut(); 
     begin
     `uvm_info("DRV", "System Reset", UVM_MEDIUM);
-    vif.rst       <= 1'b1;  ///active high reset
+    vif.rst       <= 1'b1;
     vif.addr      <= 0;
     vif.din       <= 0; 
     vif.wr        <= 0;
@@ -143,7 +143,7 @@ class driver extends uvm_driver #(transaction);
     end
   endtask
   
-  ///////////////////////write 
+
   task write_d();
     `uvm_info("DRV", $sformatf("mode : WRITE addr : %0d  din : %0d", tr.addr, tr.din), UVM_NONE);
   vif.rst  <= 1'b0;
@@ -194,7 +194,7 @@ class driver extends uvm_driver #(transaction);
   
 endclass
  
-//////////////////////////////////////////////////////////////////////////////////////////////
+
  
  
 class mon extends uvm_monitor;
@@ -214,7 +214,7 @@ logic [7:0] dout;
     super.build_phase(phase);
     tr = transaction::type_id::create("tr");
     send = new("send", this);
-      if(!uvm_config_db#(virtual i2c_i)::get(this,"","vif",vif))//uvm_test_top.env.agent.drv.aif
+      if(!uvm_config_db#(virtual i2c_i)::get(this,"","vif",vif))
         `uvm_error("MON","Unable to access Interface");
     endfunction
     
@@ -259,7 +259,7 @@ end
    endtask 
  
 endclass
-//////////////////////////////////////////////////////////////////////////////////////////////////
+
  
 class sco extends uvm_scoreboard;
 `uvm_component_utils(sco)
@@ -307,7 +307,7 @@ class sco extends uvm_scoreboard;
 endclass
  
  
-//////////////////////////////////////////////////////////////////////////////////////////////
+
                   
  
  
@@ -344,7 +344,7 @@ endfunction
  
 endclass
  
-//////////////////////////////////////////////////////////////////////////////////
+
  
 class env extends uvm_env;
 `uvm_component_utils(env)
@@ -370,7 +370,7 @@ endfunction
  
 endclass
  
-//////////////////////////////////////////////////////////////////////////
+
  
 class test extends uvm_test;
 `uvm_component_utils(test)
@@ -405,7 +405,7 @@ phase.drop_objection(this);
 endtask
 endclass
  
-//////////////////////////////////////////////////////////////////////
+
 module tb;
   
     

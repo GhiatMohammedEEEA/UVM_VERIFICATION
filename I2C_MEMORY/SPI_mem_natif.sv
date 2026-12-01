@@ -7,7 +7,7 @@ output  [7:0] datard,
 output reg done
 );
  
-////////////////////////////
+
 wire sda;
 reg scl;
 reg [7:0] addrt;
@@ -22,11 +22,11 @@ reg [7:0] addrn, data_rd, datan;
 reg sdan;
 reg update;  
   
-///////////////////////////////////////
+
 typedef enum bit [3:0] {idle = 0, start = 1, send_addr = 2, get_ack1 = 3, send_data = 4, get_ack2= 5, read_data = 6, complete = 7, get_addr = 8, send_ack1 = 9, get_data = 10, send_ack2 = 11 } state_type;
 state_type state, nstate;
  
-/////////////////////////////////////
+
  
 always@(posedge clk)
 begin
@@ -109,7 +109,7 @@ end
  
 read_data: begin
 if(count <= 9) begin
-//temprd[count] <= sda;
+
  temprd[7:0] <= {sda,temprd[7:1]}; 
 count <= count + 1;
 end
@@ -135,7 +135,7 @@ end
  
 end
  
-/////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
  
  
  
@@ -247,14 +247,14 @@ else
    endcase
   end
 end
-////////////////////////////////////////////////////////////////////////
+
  
 assign sda = (en == 1'b1) ? sdat : sdan;
 assign datard = temprd;
 endmodule
  
  
-////////////////////////////////////////////////////////////////////////////////
+
  
 interface i2c_i;
   

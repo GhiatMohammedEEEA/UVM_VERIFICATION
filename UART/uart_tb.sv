@@ -1,10 +1,10 @@
 `include "uvm_macros.svh"
  import uvm_pkg::*;
  
-/////////////build the seq for random length with and without priority
+
  
-////////////////////////////////////////////////////////////////////////////////////
-class uart_config extends uvm_object; /////configuration of env
+
+class uart_config extends uvm_object;
   `uvm_object_utils(uart_config)
   
   function new(string name = "uart_config");
@@ -15,7 +15,7 @@ class uart_config extends uvm_object; /////configuration of env
   
 endclass
  
-//////////////////////////////////////////////////////////
+
  
 typedef enum bit [3:0]   {rand_baud_1_stop = 0, rand_length_1_stop = 1, length5wp = 2, length6wp = 3, length7wp = 4, length8wp = 5, length5wop = 6, length6wop = 7, length7wop = 8, length8wop = 9,rand_baud_2_stop = 11, rand_length_2_stop = 12} oper_mode;
  
@@ -46,10 +46,10 @@ class transaction extends uvm_sequence_item;
 endclass : transaction
  
  
-///////////////////////////////////////////////////////////////////////
+
  
  
-///////////////////random baud - fixed length = 8 - parity enable - parity type : random - single stop
+
 class rand_baud extends uvm_sequence#(transaction);
   `uvm_object_utils(rand_baud)
   
@@ -79,8 +79,8 @@ class rand_baud extends uvm_sequence#(transaction);
   
  
 endclass
-////////////////////random baud - fixed length = 8 - parity enable - parity type : random - two stop
-//////////////////////////////////////////////////////////
+
+
 class rand_baud_with_stop extends uvm_sequence#(transaction);
   `uvm_object_utils(rand_baud_with_stop)
   
@@ -110,8 +110,8 @@ class rand_baud_with_stop extends uvm_sequence#(transaction);
  
 endclass
  
-//////////////////////////////////////////////////////////
-////////////////////fixed length = 5 - variable baud - with parity
+
+
 class rand_baud_len5p extends uvm_sequence#(transaction);
   `uvm_object_utils(rand_baud_len5p)
   
@@ -144,8 +144,8 @@ endclass
  
  
  
-//////////////////////////////////////////////////////////
-////////////////////fixed length = 6 - variable baud - with parity
+
+
 class rand_baud_len6p extends uvm_sequence#(transaction);
   `uvm_object_utils(rand_baud_len6p)
   
@@ -176,8 +176,8 @@ class rand_baud_len6p extends uvm_sequence#(transaction);
  
 endclass
  
-//////////////////////////////////////////////////////////
-////////////////////fixed length = 7 - variable baud - with parity
+
+
 class rand_baud_len7p extends uvm_sequence#(transaction);
   `uvm_object_utils(rand_baud_len7p)
   
@@ -208,8 +208,8 @@ class rand_baud_len7p extends uvm_sequence#(transaction);
  
 endclass
  
-//////////////////////////////////////////////////////////
-////////////////////fixed length = 8 - variable baud - with parity
+
+
 class rand_baud_len8p extends uvm_sequence#(transaction);
   `uvm_object_utils(rand_baud_len8p)
   
@@ -240,8 +240,8 @@ class rand_baud_len8p extends uvm_sequence#(transaction);
  
 endclass
  
-//////////////////////////////////////////////////////////
-////////////////////fixed length = 5 - variable baud - without parity
+
+
 class rand_baud_len5 extends uvm_sequence#(transaction);
   `uvm_object_utils(rand_baud_len5)
   
@@ -273,8 +273,8 @@ class rand_baud_len5 extends uvm_sequence#(transaction);
 endclass
  
  
-//////////////////////////////////////////////////////////
-////////////////////fixed length = 6- variable baud - without parity
+
+
 class rand_baud_len6 extends uvm_sequence#(transaction);
   `uvm_object_utils(rand_baud_len6)
   
@@ -305,8 +305,8 @@ class rand_baud_len6 extends uvm_sequence#(transaction);
  
 endclass
  
-//////////////////////////////////////////////////////////
-////////////////////fixed length = 7- variable baud - without parity
+
+
 class rand_baud_len7 extends uvm_sequence#(transaction);
   `uvm_object_utils(rand_baud_len7)
   
@@ -338,8 +338,8 @@ class rand_baud_len7 extends uvm_sequence#(transaction);
 endclass
  
  
-//////////////////////////////////////////////////////////
-////////////////////fixed length = 8 - variable baud - without parity
+
+
 class rand_baud_len8 extends uvm_sequence#(transaction);
   `uvm_object_utils(rand_baud_len8)
   
@@ -370,7 +370,7 @@ class rand_baud_len8 extends uvm_sequence#(transaction);
  
 endclass
  
-///////////////////////////////////////////////////////////////////////////////////////
+
  
  
  
@@ -400,7 +400,7 @@ class driver extends uvm_driver #(transaction);
  
     repeat(5) 
     begin
-    vif.rst      <= 1'b1;  ///active high reset
+    vif.rst      <= 1'b1;
     vif.tx_start <= 1'b0;
     vif.rx_start <= 1'b0;
     vif.tx_data  <= 8'h00;
@@ -449,7 +449,7 @@ class driver extends uvm_driver #(transaction);
   
 endclass
  
-//////////////////////////////////////////////////////////////////////////////////////////////
+
  
 class mon extends uvm_monitor;
 `uvm_component_utils(mon)
@@ -466,7 +466,7 @@ virtual uart_if vif;
     super.build_phase(phase);
     tr = transaction::type_id::create("tr");
     send = new("send", this);
-      if(!uvm_config_db#(virtual uart_if)::get(this,"","vif",vif))//uvm_test_top.env.agent.drv.aif
+      if(!uvm_config_db#(virtual uart_if)::get(this,"","vif",vif))
         `uvm_error("MON","Unable to access Interface");
     endfunction
     
@@ -504,7 +504,7 @@ virtual uart_if vif;
    endtask 
  
 endclass
-//////////////////////////////////////////////////////////////////////////////////////////////////
+
  
 class sco extends uvm_scoreboard;
 `uvm_component_utils(sco)
@@ -540,7 +540,7 @@ class sco extends uvm_scoreboard;
 endclass
  
  
-//////////////////////////////////////////////////////////////////////////////////////////////
+
                   
                   
 class agent extends uvm_agent;
@@ -580,7 +580,7 @@ endfunction
  
 endclass
  
-//////////////////////////////////////////////////////////////////////////////////
+
  
 class env extends uvm_env;
 `uvm_component_utils(env)
@@ -605,7 +605,7 @@ endfunction
  
 endclass
  
-//////////////////////////////////////////////////////////////////////////
+
  
 class test extends uvm_test;
 `uvm_component_utils(test)
@@ -622,7 +622,7 @@ rand_baud_len5p  rb5l;
 rand_baud_len6p rb6l;
 rand_baud_len7p rb7l;
 rand_baud_len8p rb8l;
-  ///////////////////////
+
   
   rand_baud_len5  rb5lwop;
   rand_baud_len6  rb6lwop;
@@ -635,13 +635,13 @@ super.build_phase(phase);
    e       = env::type_id::create("env",this);
    rb      = rand_baud::type_id::create("rb");
    rbs     = rand_baud_with_stop::type_id::create("rbs");
-  /////////////fixed length var baud with parity
+
    rb5l    = rand_baud_len5p::type_id::create("rb5l");
    rb6l    = rand_baud_len6p::type_id::create("rb6l");
    rb7l    = rand_baud_len7p::type_id::create("rb7l");
    rb8l    = rand_baud_len8p::type_id::create("rb8l");
   
-  ///////////////fixed len var baud without parity
+
   rb5lwop = rand_baud_len5::type_id::create("rb5lwop");
   rb6lwop = rand_baud_len6::type_id::create("rb6lwop");
   rb7lwop = rand_baud_len7::type_id::create("rb7lwop");
@@ -658,7 +658,7 @@ phase.drop_objection(this);
 endtask
 endclass
  
-//////////////////////////////////////////////////////////////////////
+
 module tb;
   
   

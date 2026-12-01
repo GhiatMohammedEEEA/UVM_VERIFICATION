@@ -1,61 +1,62 @@
 module axi_slave(
-  ////////////////global control signals
+
   input clk,
   input resetn,
   
-  ///////////////////write address channel
   
-  input  awvalid,  /// master is sending new address  
-  output reg awready,  /// slave is ready to accept request
-  input [3:0] awid, ////// unique ID for each transaction
-  input [3:0] awlen, ////// burst length AXI3 : 1 to 16, AXI4 : 1 to 256
-  input [2:0] awsize, ////unique transaction size : 1,2,4,8,16 ...128 bytes
-  input [31:0] awaddr, ////write adress of transaction
-  input [1:0] awburst, ////burst type : fixed , INCR , WRAP
   
-  /////////////////////write data channel
+  input  awvalid,
+  output reg awready,
+  input [3:0] awid,
+  input [3:0] awlen,
+  input [2:0] awsize,
+  input [31:0] awaddr,
+  input [1:0] awburst,
+
   
-  input wvalid, //// master is sending new data
-  output reg wready, //// slave is ready to accept new data 
-  input [3:0] wid, /// unique id for transaction
-  input [31:0] wdata, //// data 
-  input [3:0] wstrb, //// lane having valid data
-  input wlast, //// last transfer in write burst
+
+  input wvalid,
+  output reg wready,
+  input [3:0] wid,
+  input [31:0] wdata,
+  input [3:0] wstrb,
+  input wlast,
  
-  ///////////////write response channel
-  
-  input bready, ///master is ready to accept response
-  output reg bvalid, //// slave has valid response
-  output reg [3:0] bid, ////unique id for transaction
-  output reg [1:0] bresp, /// status of write transaction 
-  
-  ////////////// read address channel
-  
-   output reg	arready,  //read address ready signal from slave
-   input [3:0]	arid,      //read address id
-   input [31:0]	araddr,		//read address signal
-   input [3:0]	arlen,      //length of the burst
-   input [2:0]	arsize,		//number of bytes in a transfer
-   input [1:0]	arburst,	//burst type - fixed, incremental, wrapping
-   input	arvalid,	//address read valid signal
+
+
+  input bready,
+  output reg bvalid,
+  output reg [3:0] bid,
+  output reg [1:0] bresp,
+
+
+
+   output reg	arready,
+   input [3:0]	arid,
+   input [31:0]	araddr,
+   input [3:0]	arlen,
+   input [2:0]	arsize,
+   input [1:0]	arburst,
+   input	arvalid,
 	
- ///////////////////read data channel
-   	output reg [3:0] rid,		//read data id
-	output reg [31:0]rdata,     //read data from slave
- 	output reg [1:0] rresp,		//read response signal
-	output reg rlast,		//read data last signal
-	output reg rvalid,		//read data valid signal
+
+     output reg [3:0] rid,
+	output reg [31:0]rdata,
+  output reg [1:0] rresp,
+	output reg rlast,
+	output reg rvalid,
 	input rready
   
 );
   
   
-  //axi_if vif();
+
+  // Declare FSM states before use for simulator compatibility.
   typedef enum bit [1:0] {awidle = 2'b00, awstart = 2'b01, awreadys = 2'b10} awstate_type;
   awstate_type awstate, awnext_state;
   
 
-  // états des FSM (déclarés avant leur utilisation)
+
   typedef enum bit [2:0] {widle = 0, wstart = 1, wreadys = 2, wvalids = 3, waddr_dec = 4} wstate_type;
   wstate_type wstate, wnext_state;
 
@@ -70,13 +71,13 @@ module axi_slave(
   
   reg [31:0] awaddrt;
   
-  //////reset decoder 
+
   always_ff@(posedge clk , negedge resetn)
     begin
       if(!resetn) begin
-        awstate <= awidle;  ///idle state for write address FSM
-        wstate  <= widle;   ///idle state for write data fsm
-        bstate  <= bidle;  ///// idle state for write response fsm
+        awstate <= awidle;
+        wstate  <= widle;
+        bstate  <= bidle;
         end
       else
         begin
@@ -87,7 +88,7 @@ module axi_slave(
     end
   
   
-  /////////////fsm for write address channel
+
   always_comb
     begin
       case(awstate)
@@ -102,7 +103,7 @@ module axi_slave(
         if(awvalid)  
           begin
           awnext_state = awreadys;
-          awaddrt      = awaddr;  ////storing address 
+          awaddrt      = awaddr;
           end
         else
           awnext_state = awstart;
@@ -123,18 +124,18 @@ module axi_slave(
   
   
   
-  ////////////////////fsm for write data channel
+
   
   
   reg [31:0] wdatat;
   reg [7:0] mem[128] = '{default:12};
   reg [31:0] retaddr;
   reg [31:0] nextaddr;
-  reg first; /// check operation executed first time
+  reg first;
+
  
  
  
- ///////////////////////////function to compute next address during FIXED burst type 
     function bit[31:0] data_wr_fixed (input [3:0] wstrb, input [31:0] awaddrt);
     unique case (wstrb)
       4'b0001: begin 
@@ -221,7 +222,7 @@ module axi_slave(
   endfunction  
  
  
- ///////////////////////////function to compute next address during INCR burst type 
+
   
      function bit[31:0] data_wr_incr (input [3:0] wstrb, input [31:0] awaddrt);
       
@@ -326,7 +327,7 @@ module axi_slave(
     return addr;
   endfunction   
   
-  ///////////////////////Function to compute Wrapping boundary
+
   
   
      function bit [7:0] wrap_boundary (input bit [3:0] awlen,input bit[2:0] awsize);
@@ -398,7 +399,7 @@ module axi_slave(
      
      return boundary;
   endfunction
-  //////////////////////////////////////////////////////////////
+
   
      function bit[31:0] data_wr_wrap (input [3:0] wstrb, input [31:0] awaddrt, input [7:0] wboundary);
       
@@ -407,7 +408,7 @@ module axi_slave(
    
     unique case (wstrb)
     
-    /////////////////////////////////////////////////
+
       4'b0001: begin 
         mem[awaddrt] = wdatat[7:0];
         
@@ -419,7 +420,7 @@ module axi_slave(
       return addr1;      
       end
       
-      /////////////////////////////////////////////////
+
       
       4'b0010: begin 
         mem[awaddrt] = wdatat[15:8];
@@ -432,7 +433,7 @@ module axi_slave(
       return addr1;   
       end
       
-      ///////////////////////////////////////////////////
+
       
       4'b0011: begin 
         mem[awaddrt] = wdatat[7:0];
@@ -453,7 +454,7 @@ module axi_slave(
            
        end
         
-      ///////////////////////////////////////////////  
+
       
        4'b0100: begin 
          mem[awaddrt] = wdatat[23:16];
@@ -466,7 +467,7 @@ module axi_slave(
        return addr1;
       end
       
-      //////////////////////////////////////////////
+
       
        4'b0101: begin 
         mem[awaddrt] = wdatat[7:0];
@@ -489,7 +490,7 @@ module axi_slave(
             
       end
       
-      ///////////////////////////////////////////////////
+
       
        4'b0110: begin 
         mem[awaddrt] = wdatat[15:8];
@@ -509,7 +510,7 @@ module axi_slave(
         return addr2;  
         
       end
-    //////////////////////////////////////////////////////////////
+
       
        4'b0111: begin 
          mem[awaddrt] = wdatat[7:0];    
@@ -725,13 +726,10 @@ module axi_slave(
   
   
   
-  reg [7:0] boundary;  ////storing boundary
-  reg [4:0] wlen_count;   // compteur de transferts (5 bits pour aller jusqu'à 16)
+  reg [7:0] boundary;
+  reg [4:0] wlen_count;
 
-  // Compteur de transferts d'écriture : SÉQUENTIEL (mis à jour sur le front d'horloge).
-  // Il était auparavant dans le bloc combinatoire : s'il était réévalué plusieurs fois
-  // dans l'état wvalids (par exemple quand wdata change), il comptait deux fois
-  // et la FSM restait bloquée dans wreadys.
+  // Keep the burst counter sequential; combinational updates could count one transfer multiple times.
   always_ff @(posedge clk, negedge resetn)
     begin
       if(!resetn)
@@ -743,7 +741,7 @@ module axi_slave(
     end
   
   
-  always @(*)  // always_comb remplacé : mem est aussi initialisée à la déclaration
+  always @(*)
     begin
       case(wstate)
       
@@ -759,8 +757,8 @@ module axi_slave(
             wnext_state = waddr_dec;
             wdatat      = wdata;
           end
-        else if(wlast)            // fin de rafale signalée après le dernier transfert :
-          begin                   // on revient en widle pour remettre first et le compteur à 0
+        else if(wlast) // Return to idle at burst completion.
+          begin
             wnext_state = widle;
           end
         else
@@ -806,20 +804,20 @@ module axi_slave(
           
           
         case(awburst)
-          2'b00:  ////Fixed Mode
+          2'b00:
           begin       
-          retaddr = data_wr_fixed(wstrb, awaddr);  ///fixed
+          retaddr = data_wr_fixed(wstrb, awaddr);
           end
           
-          2'b01:  ////Incr mode
+          2'b01:
           begin           
           retaddr =  data_wr_incr(wstrb,nextaddr); 
           end
                                                       
-          2'b10:  //// wrapping
+          2'b10:
           begin
-               boundary = wrap_boundary(awlen, awsize);   /////calculate wrapping boundary
-               retaddr = data_wr_wrap(wstrb, nextaddr, boundary); ///////generate next addr
+               boundary = wrap_boundary(awlen, awsize);
+               retaddr = data_wr_wrap(wstrb, nextaddr, boundary);
             end     
         endcase    
       end
@@ -829,7 +827,7 @@ module axi_slave(
        wready      = 1'b0;
        wnext_state = wstart;
        
-       // wlen_count est incrémenté dans le bloc always_ff
+
          
       end
       endcase    
@@ -837,7 +835,7 @@ module axi_slave(
  
  
  
- ////////////////////////fsm for write response
+
  
  
  
@@ -863,11 +861,11 @@ module axi_slave(
       bvalid = 1'b1;
       bnext_state = bwait;
        if( (awaddr < 128 ) && (awsize <= 3'b010) )
-         bresp = 2'b00;  ///okay
+         bresp = 2'b00;
        else if (awsize > 3'b010)
-         bresp = 2'b10; /////slverr
+         bresp = 2'b10;
        else
-          bresp = 2'b11;  ///no slave address   
+          bresp = 2'b11;
      end
    
    bwait: begin
@@ -880,7 +878,7 @@ module axi_slave(
    endcase
  end 
  
- ////////////////////////fsm for read address
+
  
  always_ff @(posedge clk, negedge resetn)
  begin
@@ -898,7 +896,7 @@ module axi_slave(
  
  
  
- reg [31:0] araddrt; ///register address
+ reg [31:0] araddrt;
  
  always_comb
  begin 
@@ -924,7 +922,7 @@ module axi_slave(
  endcase
  end
  
- ///////////////////////////read data in FIxed Mode
+
  
     function void read_data_fixed (input [31:0] addr, input [2:0] arsize);
                  unique case(arsize)
@@ -945,8 +943,8 @@ module axi_slave(
                  end
                  endcase       
    endfunction
- //////////////////////////end of function
- //////////////////////////// read data in INCR Mode
+
+
    
      function bit [31:0] read_data_incr (input [31:0] addr, input [2:0] arsize);
       bit [31:0] nextaddr;
@@ -977,7 +975,7 @@ module axi_slave(
       
      endfunction
  
- ///////////////////////////////////////////end of function 
+
   function bit [31:0] read_data_wrap (input bit [31:0] addr, input bit [2:0] rsize, input [7:0] rboundary);
     bit [31:0] addr1,addr2,addr3,addr4;
     
@@ -1048,13 +1046,13 @@ module axi_slave(
   
   endfunction
  
-/////////////////////////////////////// 
+
  reg rdfirst;
  bit [31:0] rdnextaddr, rdretaddr;
  reg [3:0] len_count;
  reg [7:0] rdboundary;
 
- // Compteur de transferts de lecture : SÉQUENTIEL, pour la même raison que wlen_count.
+ // Keep the read counter sequential; combinational updates could count one transfer multiple times.
  always_ff @(posedge clk, negedge resetn)
  begin
    if(!resetn)
@@ -1073,7 +1071,7 @@ module axi_slave(
  end
  
  
- /////////////////////////////////
+
  always_comb
  begin
  case(rstate)
@@ -1100,7 +1098,7 @@ module axi_slave(
         rresp = 2'b00;   
         unique case(arburst)
         
-         ////////////////////fixed
+
           2'b00: begin
               if(rdfirst == 0) begin
                rdnextaddr  = araddr;
@@ -1113,9 +1111,9 @@ module axi_slave(
       
               read_data_fixed(araddrt, arsize);
             end
-      //////////////////////end of fixed
       
-      ////////////////////start of incr
+
+
       2'b01: begin
               if(rdfirst == 0) begin
                rdnextaddr  = araddr;
@@ -1128,7 +1126,7 @@ module axi_slave(
                                
              rdretaddr = read_data_incr(rdnextaddr, arsize); 
              end    
-    ///////////////////////end of incr      
+
     2'b10: begin
                if(rdfirst == 0) 
                begin
@@ -1166,8 +1164,8 @@ module axi_slave(
    end
    
    rvalids: begin
-       // len_count est incrémenté dans le bloc always_ff à la fin de cet état :
-       // la valeur actuelle + 1 == arlen + 1  <=>  len_count == arlen
+
+
        if(len_count == arlen)
        begin
         rnext_state = ridle;
@@ -1204,62 +1202,62 @@ module axi_slave(
 endmodule
  
  
-//////////////////////////////////////////////
+
  
 interface axi_if();
   
-  ////////write address channel (aw)
   
-  logic awvalid;  /// master is sending new address  
-  logic awready;  /// slave is ready to accept request
-  logic [3:0] awid; ////// unique ID for each transaction
-  logic [3:0] awlen; ////// burst length AXI3 : 1 to 16, AXI4 : 1 to 256
-  logic [2:0] awsize; ////unique transaction size : 1,2,4,8,16 ...128 bytes
-  logic [31:0] awaddr; ////write adress of transaction
-  logic [1:0] awburst; ////burst type : fixed , INCR , WRAP
+
+  logic awvalid;
+  logic awready;
+  logic [3:0] awid;
+  logic [3:0] awlen;
+  logic [2:0] awsize;
+  logic [31:0] awaddr;
+  logic [1:0] awburst;
+
+
+
+  logic wvalid;
+  logic wready;
+  logic [3:0] wid;
+  logic [31:0] wdata;
+  logic [3:0] wstrb;
+  logic wlast;
   
   
-  //////////write data channel (w)
-  logic wvalid; //// master is sending new data
-  logic wready; //// slave is ready to accept new data 
-  logic [3:0] wid; /// unique id for transaction
-  logic [31:0] wdata; //// data 
-  logic [3:0] wstrb; //// lane having valid data
-  logic wlast; //// last transfer in write burst
+  
+  logic bready;
+  logic bvalid;
+  logic [3:0] bid;
+  logic [1:0] bresp;
   
   
-  //////////write response channel (b) 
-  logic bready; ///master is ready to accept response
-  logic bvalid; //// slave has valid response
-  logic [3:0] bid; ////unique id for transaction
-  logic [1:0] bresp; /// status of write transaction 
-  
-  ///////////////read address channel (ar)
  
-  logic arvalid;  /// master is sending new address  
-  logic arready;  /// slave is ready to accept request
-  logic [3:0] arid; ////// unique ID for each transaction
-  logic [3:0] arlen; ////// burst length AXI3 : 1 to 16, AXI4 : 1 to 256
-  logic [2:0] arsize; ////unique transaction size : 1,2,4,8,16 ...128 bytes
-  logic [31:0] araddr; ////write adress of transaction
-  logic [1:0] arburst; ////burst type : fixed , INCR , WRAP
-  
-  /////////// read data channel (r)
-  
-  logic rvalid; //// master is sending new data
-  logic rready; //// slave is ready to accept new data 
-  logic [3:0] rid; /// unique id for transaction
-  logic [31:0] rdata; //// data 
-  logic [3:0] rstrb; //// lane having valid data
-  logic rlast; //// last transfer in write burst
-  logic [1:0] rresp; ///status of read transfer
-  
-  ////////////////
+  logic arvalid;
+  logic arready;
+  logic [3:0] arid;
+  logic [3:0] arlen;
+  logic [2:0] arsize;
+  logic [31:0] araddr;
+  logic [1:0] arburst;
+
+
+
+  logic rvalid;
+  logic rready;
+  logic [3:0] rid;
+  logic [31:0] rdata;
+  logic [3:0] rstrb;
+  logic rlast;
+  logic [1:0] rresp;
+
+
   
   logic clk;
   logic resetn;
   
-  //////////////////
+
   logic [31:0] next_addrwr;
   logic [31:0] next_addrrd;
   

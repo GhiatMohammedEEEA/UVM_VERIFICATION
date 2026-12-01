@@ -1,7 +1,7 @@
 
 `timescale 1ns / 1ps
-////////////////(addr > 31) when error cs will be stay high -> memory will stay in
-/////////////// in idle stay
+
+
  
 module spi_intf(
     input wr,clk,rst,ready,op_done,
@@ -11,8 +11,8 @@ module spi_intf(
     input miso,
     output reg done, err
     );
-////////////////////////////////
-reg [16:0] din_reg;  //// <- data 0:7 -> <- addr 0 : 7 -> <- op: wr / rd ->
+
+reg [16:0] din_reg; // {data[7:0], address[7:0], operation}.
 reg [7:0] dout_reg;
  
 integer count = 0;
@@ -20,7 +20,7 @@ integer count = 0;
 typedef enum bit [2:0] {idle = 0, load = 1, check_op = 2, send_data = 3, read_data1 = 4, read_data2 = 5, error = 6, check_ready = 7} state_type;
 state_type state = idle; 
  
-/////////////////cs logic   
+
 always@(posedge clk)
 begin
   if(rst)
@@ -147,9 +147,9 @@ end
  
 assign dout = dout_reg;
 endmodule
-////////////////////////////////////////////////////
+
  
-/////////////////spi memory
+
  
 module spi_mem(
 input clk, rst, cs, miso,
@@ -194,9 +194,9 @@ begin
                     
                   detect: begin 
                       if(miso)
-                        state <= store; ///write 
+                        state <= store;
                       else
-                        state <= send_addr;   ///read
+                        state <= send_addr;
                    end
                    
                     
@@ -252,12 +252,12 @@ begin
       end
 endmodule
  
-////////////////////////////////////////////////////////////
+
  
  
  
  
-//////////////////
+
 module top(
     input wr,clk,rst,
     input [7:0] addr, din,
@@ -278,7 +278,7 @@ endmodule
  
  
  
-//////////////////////////////////////////////
+
  
 interface spi_i;
   

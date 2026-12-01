@@ -1,6 +1,6 @@
-// Code your design here
-// Code your testbench here
-// or browse Examples
+
+
+
 module spi_mem(
 input clk, rst, cs, miso,
 output reg ready, mosi, op_done
@@ -44,9 +44,9 @@ begin
                     
                   detect: begin 
                       if(miso)
-                        state <= store; ///write 
+                        state <= store;
                       else
-                        state <= send_addr;   ///read
+                        state <= send_addr;
                    end
                    
                     
@@ -109,7 +109,7 @@ begin
       end
 endmodule
  
-////////////////////////////////////////////////////////////
+
  
 interface spi_i;
  
@@ -120,6 +120,3 @@ endinterface
 
 `include "uvm_macros.svh"
  import uvm_pkg::*;
- 
- 
-////////////////////////////////////////////////////////////////////////////////////

@@ -17,7 +17,7 @@ module apb_ram (
   
   always@(posedge pclk)
     begin
-      if(presetn == 1'b0) //active low 
+      if(presetn == 1'b0) // Active-low reset.
         begin
         state <= idle;
         prdata <= 32'h00000000;
@@ -42,7 +42,7 @@ module apb_ram (
         state   <= setup;
       end
       
-      setup: ///start of transaction
+      setup:
       begin
            if(psel == 1'b1)
              state <= access;
@@ -134,9 +134,9 @@ endmodule
  
  
  
-//////////////////////////////////////////////////
+
 interface apb_if ();
-  // Signals
+
   logic              pclk;
   logic              presetn;
   logic       [31:0] paddr;
